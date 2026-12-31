@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Book Rating Lab • Luke Cabral</title>
+    <meta
+      name="description"
+      content="A personal book recommender tested on 130 ratings. Try three real predictions and explore what happened when I held out entire authors."
+    />
+    <meta name="theme-color" content="#f8f6ef" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="logo" href="#demo"
+          ><svg aria-hidden="true" viewBox="0 0 40 40" fill="none">
+            <path d="M3 7Q12 5 19 11V35Q10 30 3 31Z" fill="#175c4c" />
+            <path d="M37 7Q28 5 21 11V35Q30 30 37 31Z" fill="#729989" />
+            <path d="M25 7Q31 2 35 2V16L31 14 27 18V6" fill="#c15532" /></svg
+          >Book Rating Lab</a
+        >
+        <nav>
+          <a href="#results">Results</a><a href="#method">Method</a
+          ><a
+            href="https://github.com/luke-cabral/book-rating-lab"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <div class="eyebrow"><b>01</b> Luke Cabral &nbsp; / &nbsp; Recommender systems</div>
+          <h1>Which book did I <em>rate higher?</em></h1>
+          <p class="intro">
+            I built a book recommender with 130 of my own ratings and public Goodreads data. Try
+            three pairs from the test set and see where the model and I disagreed.
+          </p>
+          <div class="milestones">
+            <div><strong>73.3%</strong><span>Pairs ranked correctly</span></div>
+            <div><strong>69.5%</strong><span>With authors held out</span></div>
+          </div>
+          <a class="textlink" href="#results">Explore the full results ↓</a>
+        </div>
+        <div id="demo">
+          <div class="dhead">
+            <span class="mini" id="pair">Pair 1 of 3</span
+            ><span class="steps" aria-hidden="true"><i class="lit"></i><i></i><i></i></span>
+          </div>
+          <div id="picks" class="picks"></div>
+          <div class="prompt" id="response" aria-live="polite"></div>
+          <noscript
+            >Open this file in a browser with JavaScript enabled to compare the books.</noscript
+          >
+        </div>
+      </section>
+      <section id="results" class="split">
+        <div>
+          <div class="eyebrow"><b>02</b> Model evaluation</div>
+          <h2>What if the author is new?</h2>
+          <p class="explain">
+            I wanted recommendations beyond the authors I already liked. So I ran the same test
+            twice, changing which ratings the model could see.
+          </p>
+          <div class="ctls" role="group" aria-label="How to split the ratings">
+            <button disabled id="current" aria-pressed="false">Random split</button>
+            <button disabled id="authors" aria-pressed="true">Hold out authors</button>
+          </div>
+          <p id="info" class="caption">
+            For each test book, I excluded all my ratings of books by that author from training.
+          </p>
+        </div>
+        <div class="box" aria-live="polite">
+          <label class="filter"
+            >Book pairs
+            <select disabled id="metric">
+              <option>All unequal ratings</option>
+              <option>Over one star apart</option>
+              <option>Exactly 0.75 stars apart</option>
+              <option>Favorites vs. good books</option>
+            </select>
+          </label>
+          <div class="row">
+            <div class="barlabel">Original model<strong id="s0">69.5%</strong></div>
+            <div class="base"><i id="b0"></i></div>
+          </div>
+          <div class="row">
+            <div class="barlabel">New book profiles<strong id="s1">67.8%</strong></div>
+            <div class="base"><i id="b1"></i></div>
+          </div>
+          <p class="caption" id="difference"></p>
+        </div>
+      </section>
+      <section class="decision">
+        <div>
+          <div class="eyebrow"><b>03</b> Model selection</div>
+          <h2>Why I kept the original model</h2>
+        </div>
+        <div>
+          <p>
+            I tried building each book’s profile directly from its readers’ ratings. On a public
+            test, that approach beat one based on relationships between books. It ranked
+            <strong>37 more pairs correctly out of 1,624</strong>, raising accuracy from 64.4% to
+            66.7%.
+          </p>
+          <p>
+            Only three of those books were in my personal test set. I replaced their profiles and
+            reran the comparison against my existing model. With authors held out, the new version
+            lost on overall pair accuracy in <strong>all 20 splits</strong>.
+          </p>
+          <p>
+            That was enough for me to keep the original. I’d want a larger overlap and new ratings
+            before deciding which method works better for other readers.
+          </p>
+        </div>
+      </section>
+      <details id="method">
+        <summary>How I scored the predictions</summary>
+        <p>
+          I used R and Python to combine public Goodreads data with my own ratings. I fit the
+          personal model on 104 books and predicted the other 26. Five folds gave every book a turn
+          in the test set. I repeated the process with 20 different partitions of the same 130
+          books.
+        </p>
+        <p>
+          For each pair of books in the same test fold, I asked whether the model ranked my
+          higher-rated book first. I dropped equal ratings and counted a tie in predicted scores as
+          half a point. I pooled all five folds within each repetition, then averaged the 20
+          percentages. The repetitions reuse the same books, so they aren’t independent trials.
+        </p>
+        <p>
+          The author split groups each author’s books together in my personal data. The public model
+          can still contain information about those authors. In the favorites comparison I used
+          4.25–5 stars for favorites and 3.25–4 for good books.
+        </p>
+        <p>
+          The three examples above are handpicked from the first author split. They use saved
+          predictions rounded to two decimals. The results chart uses all eligible pairs and the
+          original precision.
+        </p>
+      </details>
+    </main>
+    <footer class="wrap">
+      <span>Book Rating Lab &nbsp; / &nbsp; Luke Cabral</span
+      ><a
+        href="https://github.com/luke-cabral/book-rating-lab"
+        target="_blank"
+        rel="noopener noreferrer"
+        >GitHub</a
+      >
+    </footer>
+    <script src="demo.js"></script>
+  </body>
+</html>
